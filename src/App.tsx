@@ -632,9 +632,9 @@ export default function App() {
           <div>
             <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-4">Contato</p>
             <div className="space-y-2">
-              <p className="text-[#c4b99a] text-sm">(62) 99132-3496</p>
-              <p className="text-[#c4b99a] text-sm">WhatsApp: (62) 99132-3496</p>
-              <p className="text-[#c4b99a] text-sm">@makosbarbearia</p>
+              <p className="text-[#c4b99a] text-sm"><a href="tel:+5562991323496" className="hover:text-[#c9a84c]">(62) 99132-3496</a></p>
+              <p className="text-[#c4b99a] text-sm"><a href={`https://wa.me/${SHOP_WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#c9a84c]">WhatsApp: (62) 99132-3496</a></p>
+              <p className="text-[#c4b99a] text-sm"><a href="https://instagram.com/makosbarbearia" target="_blank" rel="noopener noreferrer" className="hover:text-[#c9a84c]">@makosbarbearia</a></p>
             </div>
           </div>
           <div>
@@ -648,8 +648,19 @@ export default function App() {
         <div className="border-t border-[#2a2520] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-[#2a2520] text-xs tracking-widest">© 2026 Makos Barbearia. Todos os direitos reservados.</p>
           <div className="flex gap-6">
-            {["Instagram", "WhatsApp", "Facebook"].map((s) => (
-              <button key={s} className="text-xs tracking-widest uppercase text-[#7a7060] hover:text-[#c9a84c] transition-colors">{s}</button>
+            {[
+              ["Instagram", "https://instagram.com/makosbarbearia"],
+              ["WhatsApp", `https://wa.me/${SHOP_WHATSAPP}`],
+            ].map(([label, href]) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs tracking-widest uppercase text-[#7a7060] hover:text-[#c9a84c] transition-colors"
+              >
+                {label}
+              </a>
             ))}
           </div>
         </div>
