@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+  --color-background: #0a0a0a;
+  --color-foreground: #f0ead6;
+  --color-card: #111111;
+  --color-card-foreground: #f0ead6;
+  --color-primary: #c9a84c;
+  --color-primary-foreground: #0a0a0a;
+  --color-secondary: #1a1a1a;
+  --color-secondary-foreground: #c4b99a;
+  --color-muted: #1e1e1e;
+  --color-muted-foreground: #7a7060;
+  --color-accent: #8b1a1a;
+  --color-accent-foreground: #f0ead6;
+  --color-border: #2a2520;
+  --color-ring: #c9a84c;
+  --radius: 0px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  background-color: #0a0a0a;
+  color: #f0ead6;
+  font-family: 'Outfit', sans-serif;
+}
+
+.font-display {
+  font-family: 'Playfair Display', serif;
+}
