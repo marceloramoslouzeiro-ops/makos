@@ -138,6 +138,28 @@ function timeProblem(dateISO: string, time: string, serviceName: string): string
   return null;
 }
 
+const SHOP_WHATSAPP = "5562991323496"; // (62) 99132-3496, número do rodapé
+
+const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+
+const formatDate = (iso: string) => {
+  const d = parseISO(iso);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} (${WEEKDAY[d.getDay()]})`;
+};
+
+function buildMessage(name: string, phone: string, serviceName: string, dateISO: string, time: string) {
+  const s = SERVICES.find((x) => x.name === serviceName);
+  return [
+    "Olá, Makos! Gostaria de agendar um horário:",
+    `Serviço: ${serviceName}${s ? ` (${s.price}, ${s.duration})` : ""}`,
+    `Data: ${formatDate(dateISO)}`,
+    `Horário: ${time}`,
+    `Nome: ${name.trim()}`,
+    `WhatsApp: ${phone}`,
+    "Pode confirmar?",
+  ].join("\n");
+}
+
 type Errors = Partial<Record<"name" | "phone" | "service" | "date" | "time", string>>;
 
 function FieldError({ msg, id }: { msg?: string; id: string }) {
@@ -431,7 +453,7 @@ export default function App() {
               Agendar<br /><span className="italic text-[#c9a84c]">Horário</span>
             </h2>
             <p className="text-[#7a7060] leading-relaxed mb-10">
-              Escolha o serviço e horário que preferir. Confirmação imediata via WhatsApp.
+              Escolha o serviço e o horário que preferir e envie a solicitação pelo WhatsApp. A barbearia confirma o horário por lá.
             </p>
 
             <div className="space-y-6">
@@ -458,18 +480,38 @@ export default function App() {
           <div>
             {booked ? (
               <div className="bg-[#111111] border border-[#c9a84c] p-10 text-center">
-                <div className="text-[#c9a84c] text-5xl mb-6 font-display font-bold">✓</div>
-                <h3 className="font-display text-2xl font-bold text-[#f0ead6] mb-3">Agendamento Confirmado!</h3>
-                <p className="text-[#7a7060] mb-2">Serviço: <span className="text-[#c9a84c]">{selectedService}</span></p>
-                <p className="text-[#7a7060] mb-2">Data: <span className="text-[#c4b99a]">{bookingDate}</span></p>
-                <p className="text-[#7a7060] mb-6">Horário: <span className="text-[#c4b99a]">{selectedTime}</span></p>
-                <p className="text-[#7a7060] text-sm">Você receberá a confirmação via WhatsApp em breve.</p>
-                <button
-                  onClick={() => { setBooked(false); setBookingName(""); setBookingPhone(""); setBookingDate(""); setSelectedTime(""); setSelectedService(""); }}
-                  className="mt-8 border border-[#2a2520] text-[#7a7060] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                <h3 className="font-display text-2xl font-bold text-[#f0ead6] mb-3">Solicitação pronta</h3>
+                <p className="text-[#7a7060] text-sm mb-6">
+                  Falta um passo: envie a mensagem abaixo pelo WhatsApp. O horário só fica reservado quando a barbearia confirmar.
+                </p>
+                <pre
+                  data-testid="wa-message"
+                  className="text-left whitespace-pre-wrap bg-[#0a0a0a] border border-[#2a2520] p-4 text-sm text-[#c4b99a] font-sans mb-6"
                 >
-                  Novo Agendamento
-                </button>
+                  {buildMessage(bookingName, bookingPhone, selectedService, bookingDate, selectedTime)}
+                </pre>
+                <a
+                  href={`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(buildMessage(bookingName, bookingPhone, selectedService, bookingDate, selectedTime))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full bg-[#c9a84c] text-[#0a0a0a] py-4 text-sm tracking-widest uppercase font-semibold hover:bg-[#f0ead6] transition-colors duration-200"
+                >
+                  Enviar pelo WhatsApp
+                </a>
+                <div className="mt-4 flex justify-center gap-3">
+                  <button
+                    onClick={() => setBooked(false)}
+                    className="border border-[#2a2520] text-[#7a7060] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                  >
+                    Corrigir dados
+                  </button>
+                  <button
+                    onClick={() => { setBooked(false); setBookingName(""); setBookingPhone(""); setBookingDate(""); setSelectedTime(""); setSelectedService(""); setErrors({}); }}
+                    className="border border-[#2a2520] text-[#7a7060] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                  >
+                    Novo Agendamento
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleBook} noValidate className="space-y-5">
@@ -570,7 +612,7 @@ export default function App() {
                   type="submit"
                   className="w-full bg-[#c9a84c] text-[#0a0a0a] py-4 text-sm tracking-widest uppercase font-semibold hover:bg-[#f0ead6] transition-colors duration-200 mt-4"
                 >
-                  Confirmar Agendamento
+                  Revisar Solicitação
                 </button>
               </form>
             )}
