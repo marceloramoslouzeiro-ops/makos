@@ -79,6 +79,65 @@ const HOURS = [
 
 const TIMES = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
 
+// Expediente por dia da semana (0 = domingo), igual à tabela HOURS
+const OPENING: Record<number, { open: string; close: string; label: string }> = {
+  0: { open: "09:00", close: "16:00", label: "domingo" },
+  1: { open: "09:00", close: "21:00", label: "segunda" },
+  2: { open: "09:00", close: "21:00", label: "terça" },
+  3: { open: "09:00", close: "21:00", label: "quarta" },
+  4: { open: "09:00", close: "21:00", label: "quinta" },
+  5: { open: "09:00", close: "21:00", label: "sexta" },
+  6: { open: "08:00", close: "20:00", label: "sábado" },
+};
+
+const toMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+
+const durationOf = (serviceName: string) => {
+  const s = SERVICES.find((x) => x.name === serviceName);
+  return s ? parseInt(s.duration, 10) : 0;
+};
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+// "2026-11-10" -> Date local (sem deslocamento de fuso)
+const parseISO = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+const phoneDigits = (v: string) => v.replace(/\D/g, "").slice(0, 11);
+
+const maskPhone = (v: string) => {
+  const d = phoneDigits(v);
+  if (d.length <= 2) return d.length ? `(${d}` : "";
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+};
+
+// Motivo pelo qual o horário não pode ser marcado, ou null se pode
+function timeProblem(dateISO: string, time: string, serviceName: string): string | null {
+  if (!dateISO) return null;
+  const day = OPENING[parseISO(dateISO).getDay()];
+  const start = toMin(time);
+  const end = start + durationOf(serviceName);
+  if (start < toMin(day.open) || end > toMin(day.close)) {
+    return `Esse horário não cabe no expediente de ${day.label} (${day.open} às ${day.close}).`;
+  }
+  if (dateISO === todayISO()) {
+    const now = new Date();
+    if (start <= now.getHours() * 60 + now.getMinutes()) return "Esse horário já passou. Escolha outro.";
+  }
+  return null;
+}
+
 type Errors = Partial<Record<"name" | "phone" | "service" | "date" | "time", string>>;
 
 function FieldError({ msg, id }: { msg?: string; id: string }) {
@@ -105,11 +164,24 @@ export default function App() {
 
   function validate(): Errors {
     const e: Errors = {};
+    const words = bookingName.trim().split(/\s+/).filter((w) => w.length >= 2);
     if (!bookingName.trim()) e.name = "Informe seu nome.";
-    if (!bookingPhone.trim()) e.phone = "Informe seu WhatsApp.";
+    else if (words.length < 2) e.name = "Informe nome e sobrenome.";
+
+    const digits = phoneDigits(bookingPhone);
+    if (!digits) e.phone = "Informe seu WhatsApp.";
+    else if (digits.length !== 11) e.phone = "Informe o WhatsApp com DDD: 11 dígitos.";
+
     if (!selectedService) e.service = "Escolha um serviço.";
+
     if (!bookingDate) e.date = "Escolha uma data.";
+    else if (bookingDate < todayISO()) e.date = "Escolha uma data a partir de hoje.";
+
     if (!selectedTime) e.time = "Escolha um horário.";
+    else if (!e.date) {
+      const problem = timeProblem(bookingDate, selectedTime, selectedService);
+      if (problem) e.time = problem;
+    }
     return e;
   }
 
@@ -422,7 +494,8 @@ export default function App() {
                     id="bk-phone"
                     type="tel"
                     value={bookingPhone}
-                    onChange={(e) => { setBookingPhone(e.target.value); clearError("phone"); }}
+                    onChange={(e) => { setBookingPhone(maskPhone(e.target.value)); clearError("phone"); }}
+                    inputMode="numeric"
                     placeholder="(62) 99999-9999"
                     aria-invalid={!!errors.phone}
                     aria-describedby="err-phone"
@@ -455,7 +528,8 @@ export default function App() {
                     id="bk-date"
                     type="date"
                     value={bookingDate}
-                    onChange={(e) => { setBookingDate(e.target.value); clearError("date"); }}
+                    min={todayISO()}
+                    onChange={(e) => { setBookingDate(e.target.value); clearError("date"); clearError("time"); }}
                     aria-invalid={!!errors.date}
                     aria-describedby="err-date"
                     className={inputClass(!!errors.date)}
@@ -467,20 +541,27 @@ export default function App() {
                 <div>
                   <p id="lbl-time" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-3">Horário</p>
                   <div role="group" aria-labelledby="lbl-time" aria-describedby="err-time" className="grid grid-cols-5 gap-2">
-                    {TIMES.map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        aria-pressed={selectedTime === t}
-                        onClick={() => { setSelectedTime(t); clearError("time"); }}
-                        className={`py-2 text-xs tracking-wide border transition-colors ${selectedTime === t
-                          ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0a0a] font-semibold"
-                          : `${errors.time ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#7a7060] hover:border-[#c9a84c] hover:text-[#c9a84c]`
-                          }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
+                    {TIMES.map((t) => {
+                      const problem = timeProblem(bookingDate, t, selectedService);
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          disabled={!!problem}
+                          title={problem ?? undefined}
+                          aria-pressed={selectedTime === t}
+                          onClick={() => { setSelectedTime(t); clearError("time"); }}
+                          className={`py-2 text-xs tracking-wide border transition-colors ${selectedTime === t
+                            ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0a0a] font-semibold"
+                            : problem
+                              ? "border-[#1a1a1a] text-[#3a352c] line-through cursor-not-allowed"
+                              : `${errors.time ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#7a7060] hover:border-[#c9a84c] hover:text-[#c9a84c]`
+                            }`}
+                        >
+                          {t}
+                        </button>
+                      );
+                    })}
                   </div>
                   <FieldError id="err-time" msg={errors.time} />
                 </div>
