@@ -79,6 +79,20 @@ const HOURS = [
 
 const TIMES = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
 
+type Errors = Partial<Record<"name" | "phone" | "service" | "date" | "time", string>>;
+
+function FieldError({ msg, id }: { msg?: string; id: string }) {
+  if (!msg) return null;
+  return (
+    <p id={id} role="alert" className="mt-2 text-xs text-[#e06c6c]">
+      {msg}
+    </p>
+  );
+}
+
+const inputClass = (hasError: boolean) =>
+  `w-full bg-[#111111] border ${hasError ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#f0ead6] px-4 py-3 text-sm focus:outline-none focus:border-[#c9a84c] transition-colors`;
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedService, setSelectedService] = useState("");
@@ -87,12 +101,29 @@ export default function App() {
   const [bookingPhone, setBookingPhone] = useState("");
   const [bookingDate, setBookingDate] = useState("");
   const [booked, setBooked] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+
+  function validate(): Errors {
+    const e: Errors = {};
+    if (!bookingName.trim()) e.name = "Informe seu nome.";
+    if (!bookingPhone.trim()) e.phone = "Informe seu WhatsApp.";
+    if (!selectedService) e.service = "Escolha um serviço.";
+    if (!bookingDate) e.date = "Escolha uma data.";
+    if (!selectedTime) e.time = "Escolha um horário.";
+    return e;
+  }
 
   function handleBook(e: React.FormEvent) {
     e.preventDefault();
-    if (bookingName && bookingPhone && bookingDate && selectedTime && selectedService) {
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length === 0) {
       setBooked(true);
     }
+  }
+
+  function clearError(field: keyof Errors) {
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
   function scrollTo(id: string) {
@@ -233,7 +264,7 @@ export default function App() {
               <div
                 key={s.name}
                 className="bg-[#0a0a0a] p-8 group hover:bg-[#111111] transition-colors duration-300 cursor-pointer"
-                onClick={() => { setSelectedService(s.name); scrollTo("agendamento"); }}
+                onClick={() => { setSelectedService(s.name); clearError("service"); scrollTo("agendamento"); }}
               >
                 <div className="flex items-start justify-between mb-4">
                   <h3 className="font-display text-xl font-bold text-[#f0ead6] group-hover:text-[#c9a84c] transition-colors">{s.name}</h3>
@@ -369,75 +400,89 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleBook} className="space-y-5">
+              <form onSubmit={handleBook} noValidate className="space-y-5">
                 <div>
-                  <label className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Nome completo</label>
+                  <label htmlFor="bk-name" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Nome completo</label>
                   <input
+                    id="bk-name"
                     type="text"
                     value={bookingName}
-                    onChange={(e) => setBookingName(e.target.value)}
+                    onChange={(e) => { setBookingName(e.target.value); clearError("name"); }}
                     placeholder="Seu nome"
-                    required
-                    className="w-full bg-[#111111] border border-[#2a2520] text-[#f0ead6] px-4 py-3 text-sm focus:outline-none focus:border-[#c9a84c] transition-colors placeholder:text-[#2a2520]"
+                    aria-invalid={!!errors.name}
+                    aria-describedby="err-name"
+                    className={`${inputClass(!!errors.name)} placeholder:text-[#4a4438]`}
                   />
+                  <FieldError id="err-name" msg={errors.name} />
                 </div>
 
                 <div>
-                  <label className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">WhatsApp</label>
+                  <label htmlFor="bk-phone" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">WhatsApp</label>
                   <input
+                    id="bk-phone"
                     type="tel"
                     value={bookingPhone}
-                    onChange={(e) => setBookingPhone(e.target.value)}
-                    placeholder="(11) 99999-9999"
-                    required
-                    className="w-full bg-[#111111] border border-[#2a2520] text-[#f0ead6] px-4 py-3 text-sm focus:outline-none focus:border-[#c9a84c] transition-colors placeholder:text-[#2a2520]"
+                    onChange={(e) => { setBookingPhone(e.target.value); clearError("phone"); }}
+                    placeholder="(62) 99999-9999"
+                    aria-invalid={!!errors.phone}
+                    aria-describedby="err-phone"
+                    className={`${inputClass(!!errors.phone)} placeholder:text-[#4a4438]`}
                   />
+                  <FieldError id="err-phone" msg={errors.phone} />
                 </div>
 
                 <div>
-                  <label className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Serviço</label>
+                  <label htmlFor="bk-service" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Serviço</label>
                   <select
+                    id="bk-service"
                     value={selectedService}
-                    onChange={(e) => setSelectedService(e.target.value)}
-                    required
-                    className="w-full bg-[#111111] border border-[#2a2520] text-[#f0ead6] px-4 py-3 text-sm focus:outline-none focus:border-[#c9a84c] transition-colors appearance-none"
+                    onChange={(e) => { setSelectedService(e.target.value); clearError("service"); }}
+                    aria-invalid={!!errors.service}
+                    aria-describedby="err-service"
+                    className={`${inputClass(!!errors.service)} appearance-none`}
                   >
                     <option value="" disabled>Selecione o serviço</option>
                     {SERVICES.map((s) => (
                       <option key={s.name} value={s.name}>{s.name} — {s.price}</option>
                     ))}
                   </select>
+                  <FieldError id="err-service" msg={errors.service} />
                 </div>
 
                 <div>
-                  <label className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Data</label>
+                  <label htmlFor="bk-date" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Data</label>
                   <input
+                    id="bk-date"
                     type="date"
                     value={bookingDate}
-                    onChange={(e) => setBookingDate(e.target.value)}
-                    required
-                    className="w-full bg-[#111111] border border-[#2a2520] text-[#f0ead6] px-4 py-3 text-sm focus:outline-none focus:border-[#c9a84c] transition-colors"
+                    onChange={(e) => { setBookingDate(e.target.value); clearError("date"); }}
+                    aria-invalid={!!errors.date}
+                    aria-describedby="err-date"
+                    className={inputClass(!!errors.date)}
                     style={{ colorScheme: "dark" }}
                   />
+                  <FieldError id="err-date" msg={errors.date} />
                 </div>
 
                 <div>
-                  <label className="text-xs tracking-widest uppercase text-[#7a7060] block mb-3">Horário</label>
-                  <div className="grid grid-cols-5 gap-2">
+                  <p id="lbl-time" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-3">Horário</p>
+                  <div role="group" aria-labelledby="lbl-time" aria-describedby="err-time" className="grid grid-cols-5 gap-2">
                     {TIMES.map((t) => (
                       <button
                         key={t}
                         type="button"
-                        onClick={() => setSelectedTime(t)}
+                        aria-pressed={selectedTime === t}
+                        onClick={() => { setSelectedTime(t); clearError("time"); }}
                         className={`py-2 text-xs tracking-wide border transition-colors ${selectedTime === t
                           ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0a0a] font-semibold"
-                          : "border-[#2a2520] text-[#7a7060] hover:border-[#c9a84c] hover:text-[#c9a84c]"
+                          : `${errors.time ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#7a7060] hover:border-[#c9a84c] hover:text-[#c9a84c]`
                           }`}
                       >
                         {t}
                       </button>
                     ))}
                   </div>
+                  <FieldError id="err-time" msg={errors.time} />
                 </div>
 
                 <button
