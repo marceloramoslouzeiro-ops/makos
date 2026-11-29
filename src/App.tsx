@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { SHOP, SERVICES, TEAM, GALLERY, HERO_IMAGE, OPENING, HOURS, TIMES } from "./config";
 
@@ -109,6 +109,25 @@ const inputClass = (hasError: boolean) =>
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+
+  // Menu do celular: ao abrir, o foco vai para o primeiro item; Esc fecha de
+  // qualquer lugar; ao fechar, o foco volta ao botão do menu.
+  useEffect(() => {
+    if (menuOpen) {
+      menuRef.current?.querySelector("button")?.focus();
+      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+      document.addEventListener("keydown", onKey);
+      wasOpen.current = true;
+      return () => document.removeEventListener("keydown", onKey);
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      burgerRef.current?.focus({ preventScroll: true });
+    }
+  }, [menuOpen]);
   const [selectedService, setSelectedService] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [bookingName, setBookingName] = useState("");
@@ -193,6 +212,7 @@ export default function App() {
         </button>
 
         <button
+          ref={burgerRef}
           className="md:hidden flex flex-col gap-1.5 p-2 -m-2"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
@@ -211,7 +231,7 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}
+          ref={menuRef}
           className="fixed inset-0 z-40 bg-[#0a0a0a] flex flex-col items-center justify-center gap-10"
         >
           {NAV_LINKS.map((link, i) => (
