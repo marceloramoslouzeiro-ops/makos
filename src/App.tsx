@@ -1,94 +1,7 @@
 import { useState } from "react";
+import { SHOP, SERVICES, TEAM, GALLERY, HERO_IMAGE, OPENING, HOURS, TIMES } from "./config";
 
 const NAV_LINKS = ["Serviços", "Equipe", "Galeria", "Agendamento", "Contato"];
-
-const SERVICES = [
-  {
-    name: "Corte Clássico",
-    price: "R$ 55",
-    desc: "Tesoura e máquina com acabamento impecável. Lavagem e finalização inclusos.",
-    duration: "45 min",
-  },
-  {
-    name: "Barba Completa",
-    price: "R$ 45",
-    desc: "Modelagem com navalha quente, toalha quente e produtos premium para a pele.",
-    duration: "30 min",
-  },
-  {
-    name: "Combo Premium",
-    price: "R$ 90",
-    desc: "Corte + barba completa com hidratação facial e aromaterapia. A experiência completa.",
-    duration: "75 min",
-  },
-  {
-    name: "Degradê & Design",
-    price: "R$ 65",
-    desc: "Fade de alta precisão com design de risca e sobrancelha na navalha.",
-    duration: "50 min",
-  },
-  {
-    name: "Tratamento Capilar",
-    price: "R$ 70",
-    desc: "Hidratação profunda com produtos artesanais, massagem couro cabeludo incluída.",
-    duration: "60 min",
-  },
-  {
-    name: "Ritual Completo",
-    price: "R$ 140",
-    desc: "A experiência Makos integral: corte, barba, hidratação, sobrancelha e finalização.",
-    duration: "120 min",
-  },
-];
-
-const TEAM = [
-  {
-    name: "Carlos Makos",
-    role: "Fundador & Master Barber",
-    exp: "18 anos de experiência",
-    img: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=400&h=500&fit=crop&auto=format",
-  },
-  {
-    name: "Rafael Souza",
-    role: "Barber Especialista",
-    exp: "12 anos de experiência",
-    img: "https://images.unsplash.com/photo-1647140655214-e4a2d914971f?w=400&h=500&fit=crop&auto=format",
-  },
-  {
-    name: "Diego Alves",
-    role: "Barber & Designer",
-    exp: "8 anos de experiência",
-    img: "https://images.unsplash.com/photo-1657105052497-f996284ffff8?w=400&h=500&fit=crop&auto=format",
-  },
-];
-
-const GALLERY = [
-  { img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&h=700&fit=crop&auto=format", label: "Corte Clássico" },
-  { img: "https://images.unsplash.com/photo-1635273051937-a0ddef9573b6?w=600&h=400&fit=crop&auto=format", label: "Barba Artesanal" },
-  { img: "https://images.unsplash.com/photo-1524230616393-d6229fcd2eff?w=600&h=400&fit=crop&auto=format", label: "Ferramentas Premium" },
-  { img: "https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?w=600&h=700&fit=crop&auto=format", label: "Degradê Moderno" },
-  { img: "https://images.unsplash.com/photo-1549271568-e87e07c5406b?w=600&h=400&fit=crop&auto=format", label: "Arte & Precisão" },
-  { img: "https://images.unsplash.com/photo-1572663459735-75425e957ab9?w=600&h=400&fit=crop&auto=format", label: "Nosso Espaço" },
-];
-
-const HOURS = [
-  { day: "Segunda – Sexta", time: "09:00 – 21:00" },
-  { day: "Sábado", time: "08:00 – 20:00" },
-  { day: "Domingo", time: "09:00 – 16:00" },
-];
-
-const TIMES = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
-
-// Expediente por dia da semana (0 = domingo), igual à tabela HOURS
-const OPENING: Record<number, { open: string; close: string; label: string }> = {
-  0: { open: "09:00", close: "16:00", label: "domingo" },
-  1: { open: "09:00", close: "21:00", label: "segunda" },
-  2: { open: "09:00", close: "21:00", label: "terça" },
-  3: { open: "09:00", close: "21:00", label: "quarta" },
-  4: { open: "09:00", close: "21:00", label: "quinta" },
-  5: { open: "09:00", close: "21:00", label: "sexta" },
-  6: { open: "08:00", close: "20:00", label: "sábado" },
-};
 
 const toMin = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
@@ -138,8 +51,6 @@ function timeProblem(dateISO: string, time: string, serviceName: string): string
   return null;
 }
 
-const SHOP_WHATSAPP = "5562991323496"; // (62) 99132-3496, número do rodapé
-
 const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 
 const formatDate = (iso: string) => {
@@ -150,7 +61,7 @@ const formatDate = (iso: string) => {
 function buildMessage(name: string, phone: string, serviceName: string, dateISO: string, time: string) {
   const s = SERVICES.find((x) => x.name === serviceName);
   return [
-    "Olá, Makos! Gostaria de agendar um horário:",
+    `Olá, ${SHOP.name}! Gostaria de agendar um horário:`,
     `Serviço: ${serviceName}${s ? ` (${s.price}, ${s.duration})` : ""}`,
     `Data: ${formatDate(dateISO)}`,
     `Horário: ${time}`,
@@ -233,7 +144,7 @@ export default function App() {
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5"
         style={{ background: "linear-gradient(to bottom, rgba(10,10,10,0.98), rgba(10,10,10,0))" }}>
         <button onClick={() => scrollTo("hero")} className="font-display text-2xl tracking-widest font-bold text-[#c9a84c] uppercase">
-          Makos
+          {SHOP.name}
         </button>
 
         <ul className="hidden md:flex gap-8">
@@ -287,7 +198,7 @@ export default function App() {
       <section id="hero" className="relative min-h-screen flex items-end pb-24 overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url(https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1600&h=1200&fit=crop&auto=format)" }}
+          style={{ backgroundImage: `url(${HERO_IMAGE})` }}
         />
         <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(10,10,10,0.95) 40%, rgba(10,10,10,0.5) 100%)" }} />
 
@@ -295,7 +206,7 @@ export default function App() {
 
         <div className="relative z-10 px-8 md:px-20 max-w-5xl">
           <p className="text-[#c9a84c] text-xs tracking-[0.4em] uppercase mb-6 font-medium">
-            Est. 2008 — São Paulo, Brasil
+            {SHOP.tagline}
           </p>
           <h1 className="font-display text-6xl md:text-8xl lg:text-9xl font-black leading-none mb-8 text-[#f0ead6]">
             Arte em<br />
@@ -321,7 +232,7 @@ export default function App() {
         </div>
 
         <div className="absolute bottom-0 right-0 hidden md:flex divide-x divide-[#2a2520]">
-          {[["16+", "Anos de mercado"], ["3.200+", "Clientes ativos"], ["98%", "Satisfação"]].map(([n, l]) => (
+          {SHOP.stats.map(([n, l]) => (
             <div key={n} className="px-10 py-6 bg-[#111111] text-center">
               <div className="font-display text-3xl font-bold text-[#c9a84c]">{n}</div>
               <div className="text-xs tracking-widest uppercase text-[#7a7060] mt-1">{l}</div>
@@ -471,8 +382,8 @@ export default function App() {
 
               <div className="bg-[#111111] border border-[#2a2520] p-6">
                 <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-2">Endereço</p>
-                <p className="text-[#f0ead6] font-medium">Av. Federal, Qd. 18 Lt. 01</p>
-                <p className="text-[#7a7060] text-sm">Bairro Frei Eustáquio</p>
+                <p className="text-[#f0ead6] font-medium">{SHOP.address.street}</p>
+                <p className="text-[#7a7060] text-sm">{SHOP.address.district}</p>
               </div>
             </div>
           </div>
@@ -491,7 +402,7 @@ export default function App() {
                   {buildMessage(bookingName, bookingPhone, selectedService, bookingDate, selectedTime)}
                 </pre>
                 <a
-                  href={`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(buildMessage(bookingName, bookingPhone, selectedService, bookingDate, selectedTime))}`}
+                  href={`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(buildMessage(bookingName, bookingPhone, selectedService, bookingDate, selectedTime))}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full bg-[#c9a84c] text-[#0a0a0a] py-4 text-sm tracking-widest uppercase font-semibold hover:bg-[#f0ead6] transition-colors duration-200"
@@ -624,33 +535,33 @@ export default function App() {
       <footer id="contato" className="bg-[#080808] border-t border-[#2a2520] py-20 px-8 md:px-20">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
           <div>
-            <div className="font-display text-3xl tracking-widest font-black text-[#c9a84c] uppercase mb-4">Makos</div>
+            <div className="font-display text-3xl tracking-widest font-black text-[#c9a84c] uppercase mb-4">{SHOP.name}</div>
             <p className="text-[#7a7060] text-sm leading-relaxed">
-              A barbearia de referência em São Paulo desde 2008. Tradição, técnica e estilo em cada atendimento.
+              {SHOP.about}
             </p>
           </div>
           <div>
             <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-4">Contato</p>
             <div className="space-y-2">
-              <p className="text-[#c4b99a] text-sm"><a href="tel:+5562991323496" className="hover:text-[#c9a84c]">(62) 99132-3496</a></p>
-              <p className="text-[#c4b99a] text-sm"><a href={`https://wa.me/${SHOP_WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#c9a84c]">WhatsApp: (62) 99132-3496</a></p>
-              <p className="text-[#c4b99a] text-sm"><a href="https://instagram.com/makosbarbearia" target="_blank" rel="noopener noreferrer" className="hover:text-[#c9a84c]">@makosbarbearia</a></p>
+              <p className="text-[#c4b99a] text-sm"><a href={`tel:${SHOP.phoneE164}`} className="hover:text-[#c9a84c]">{SHOP.phoneDisplay}</a></p>
+              <p className="text-[#c4b99a] text-sm"><a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#c9a84c]">WhatsApp: {SHOP.phoneDisplay}</a></p>
+              <p className="text-[#c4b99a] text-sm"><a href={`https://instagram.com/${SHOP.instagram}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#c9a84c]">@{SHOP.instagram}</a></p>
             </div>
           </div>
           <div>
             <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-4">Localização</p>
             <p className="text-[#c4b99a] text-sm leading-relaxed">
-              Av. Federal, Qd. 18 Lt. 01<br />Bairro Frei Eustáquio
+              {SHOP.address.street}<br />{SHOP.address.district}
             </p>
           </div>
         </div>
 
         <div className="border-t border-[#2a2520] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[#2a2520] text-xs tracking-widest">© 2026 Makos Barbearia. Todos os direitos reservados.</p>
+          <p className="text-[#2a2520] text-xs tracking-widest">© {new Date().getFullYear()} {SHOP.fullName}. Todos os direitos reservados.</p>
           <div className="flex gap-6">
             {[
-              ["Instagram", "https://instagram.com/makosbarbearia"],
-              ["WhatsApp", `https://wa.me/${SHOP_WHATSAPP}`],
+              ["Instagram", `https://instagram.com/${SHOP.instagram}`],
+              ["WhatsApp", `https://wa.me/${SHOP.whatsapp}`],
             ].map(([label, href]) => (
               <a
                 key={label}
