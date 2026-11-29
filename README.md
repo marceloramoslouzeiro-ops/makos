@@ -66,7 +66,7 @@ imagens Unsplash) e os números "16+ anos", "3.200+ clientes" e "98%".
 
 ## Testes
 
-O roteiro de validação final (32 casos) e os resultados ficam no material da
+O roteiro de validação final (33 casos) e os resultados ficam no material da
 Sprint 04: `run_tests_s4.py` e `resultados_sprint04.json`. Auditorias:
 Lighthouse 100 em desempenho, acessibilidade e SEO; axe-core sem violações
 WCAG 2.1 AA.

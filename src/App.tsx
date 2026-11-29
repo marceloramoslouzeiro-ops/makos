@@ -471,15 +471,15 @@ export default function App() {
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <button
                     onClick={() => setBooked(false)}
-                    className="min-w-0 border border-[#2a2520] text-[#908573] px-2 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                    className="min-w-0 border border-[#2a2520] text-[#908573] px-2 py-2 text-xs tracking-wide uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
                   >
                     Corrigir dados
                   </button>
                   <button
                     onClick={() => { setBooked(false); setBookingName(""); setBookingPhone(""); setBookingDate(""); setSelectedTime(""); setSelectedService(""); setErrors({}); }}
-                    className="min-w-0 border border-[#2a2520] text-[#908573] px-2 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                    className="min-w-0 border border-[#2a2520] text-[#908573] px-2 py-2 text-xs tracking-wide uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
                   >
-                    Novo Agendamento
+                    Novo pedido
                   </button>
                 </div>
               </div>
