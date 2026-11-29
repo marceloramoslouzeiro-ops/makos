@@ -43,3 +43,21 @@ body {
 .font-display {
   font-family: 'Playfair Display', serif;
 }
+
+/* Foco visível para quem navega pelo teclado (Sprint 04, BK-15) */
+:focus-visible {
+  outline: 2px solid #c9a84c;
+  outline-offset: 2px;
+}
+input:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Âncoras não ficam escondidas atrás do menu fixo */
+section[id], footer[id] { scroll-margin-top: 80px; }

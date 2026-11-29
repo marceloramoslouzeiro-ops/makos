@@ -83,7 +83,7 @@ function FieldError({ msg, id }: { msg?: string; id: string }) {
 }
 
 const inputClass = (hasError: boolean) =>
-  `w-full bg-[#111111] border ${hasError ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#f0ead6] px-4 py-3 text-sm focus:outline-none focus:border-[#c9a84c] transition-colors`;
+  `w-full bg-[#111111] border ${hasError ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#f0ead6] px-4 py-3 text-sm focus:border-[#c9a84c] transition-colors`;
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -140,6 +140,9 @@ export default function App() {
 
   return (
     <div className="min-h-full bg-[#0a0a0a] text-[#f0ead6] overflow-x-hidden">
+      <a href="#agendamento" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-[#c9a84c] focus:text-[#0a0a0a] focus:px-4 focus:py-2 focus:text-sm">
+        Pular para o agendamento
+      </a>
       {/* NAV */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-5"
         style={{ background: "linear-gradient(to bottom, rgba(10,10,10,0.98), rgba(10,10,10,0))" }}>
@@ -167,7 +170,13 @@ export default function App() {
           Agendar
         </button>
 
-        <button className="md:hidden flex flex-col gap-1.5" onClick={() => setMenuOpen(!menuOpen)}>
+        <button
+          className="md:hidden flex flex-col gap-1.5 p-2 -m-2"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menuOpen}
+          aria-controls="menu-mobile"
+        >
           <span className={`block w-6 h-0.5 bg-[#c9a84c] transition-all duration-200 ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
           <span className={`block w-6 h-0.5 bg-[#c9a84c] transition-all duration-200 ${menuOpen ? "opacity-0" : ""}`} />
           <span className={`block w-6 h-0.5 bg-[#c9a84c] transition-all duration-200 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
@@ -175,7 +184,14 @@ export default function App() {
       </nav>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-40 bg-[#0a0a0a] flex flex-col items-center justify-center gap-10">
+        <div
+          id="menu-mobile"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}
+          className="fixed inset-0 z-40 bg-[#0a0a0a] flex flex-col items-center justify-center gap-10"
+        >
           {NAV_LINKS.map((link, i) => (
             <button
               key={link}
@@ -194,6 +210,7 @@ export default function App() {
         </div>
       )}
 
+      <main>
       {/* HERO */}
       <section id="hero" className="relative min-h-screen flex items-end pb-24 overflow-hidden">
         <div
@@ -235,7 +252,7 @@ export default function App() {
           {SHOP.stats.map(([n, l]) => (
             <div key={n} className="px-10 py-6 bg-[#111111] text-center">
               <div className="font-display text-3xl font-bold text-[#c9a84c]">{n}</div>
-              <div className="text-xs tracking-widest uppercase text-[#7a7060] mt-1">{l}</div>
+              <div className="text-xs tracking-widest uppercase text-[#908573] mt-1">{l}</div>
             </div>
           ))}
         </div>
@@ -259,7 +276,7 @@ export default function App() {
                 Nossos<br /><span className="italic">Serviços</span>
               </h2>
             </div>
-            <p className="text-[#7a7060] max-w-sm leading-relaxed text-sm">
+            <p className="text-[#908573] max-w-sm leading-relaxed text-sm">
               Cada serviço é executado com técnica apurada, produtos premium e a atenção aos detalhes que você merece.
             </p>
           </div>
@@ -275,9 +292,9 @@ export default function App() {
                   <h3 className="font-display text-xl font-bold text-[#f0ead6] group-hover:text-[#c9a84c] transition-colors">{s.name}</h3>
                   <span className="font-display text-xl font-bold text-[#c9a84c]">{s.price}</span>
                 </div>
-                <p className="text-[#7a7060] text-sm leading-relaxed mb-6">{s.desc}</p>
+                <p className="text-[#908573] text-sm leading-relaxed mb-6">{s.desc}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs tracking-widest uppercase text-[#2a2520] group-hover:text-[#7a7060] transition-colors">
+                  <span className="text-xs tracking-widest uppercase text-[#908573] transition-colors">
                     ⏱ {s.duration}
                   </span>
                   <span className="text-xs tracking-widest uppercase text-[#c9a84c] opacity-0 group-hover:opacity-100 transition-opacity">
@@ -317,7 +334,7 @@ export default function App() {
                   </div>
                 </div>
                 <p className="text-[#c9a84c] text-xs tracking-widest uppercase mb-1">{m.role}</p>
-                <p className="text-[#7a7060] text-sm">{m.exp}</p>
+                <p className="text-[#908573] text-sm">{m.exp}</p>
               </div>
             ))}
           </div>
@@ -363,13 +380,13 @@ export default function App() {
             <h2 className="font-display text-5xl md:text-6xl font-bold text-[#f0ead6] mb-8">
               Agendar<br /><span className="italic text-[#c9a84c]">Horário</span>
             </h2>
-            <p className="text-[#7a7060] leading-relaxed mb-10">
+            <p className="text-[#908573] leading-relaxed mb-10">
               Escolha o serviço e o horário que preferir e envie a solicitação pelo WhatsApp. A barbearia confirma o horário por lá.
             </p>
 
             <div className="space-y-6">
               <div>
-                <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-4">Horário de funcionamento</p>
+                <p className="text-xs tracking-widest uppercase text-[#908573] mb-4">Horário de funcionamento</p>
                 <div className="space-y-3">
                   {HOURS.map((h) => (
                     <div key={h.day} className="flex justify-between items-center border-b border-[#2a2520] pb-3">
@@ -381,9 +398,9 @@ export default function App() {
               </div>
 
               <div className="bg-[#111111] border border-[#2a2520] p-6">
-                <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-2">Endereço</p>
+                <p className="text-xs tracking-widest uppercase text-[#908573] mb-2">Endereço</p>
                 <p className="text-[#f0ead6] font-medium">{SHOP.address.street}</p>
-                <p className="text-[#7a7060] text-sm">{SHOP.address.district}</p>
+                <p className="text-[#908573] text-sm">{SHOP.address.district}</p>
               </div>
             </div>
           </div>
@@ -392,7 +409,7 @@ export default function App() {
             {booked ? (
               <div className="bg-[#111111] border border-[#c9a84c] p-10 text-center">
                 <h3 className="font-display text-2xl font-bold text-[#f0ead6] mb-3">Solicitação pronta</h3>
-                <p className="text-[#7a7060] text-sm mb-6">
+                <p className="text-[#908573] text-sm mb-6">
                   Falta um passo: envie a mensagem abaixo pelo WhatsApp. O horário só fica reservado quando a barbearia confirmar.
                 </p>
                 <pre
@@ -412,13 +429,13 @@ export default function App() {
                 <div className="mt-4 flex justify-center gap-3">
                   <button
                     onClick={() => setBooked(false)}
-                    className="border border-[#2a2520] text-[#7a7060] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                    className="border border-[#2a2520] text-[#908573] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
                   >
                     Corrigir dados
                   </button>
                   <button
                     onClick={() => { setBooked(false); setBookingName(""); setBookingPhone(""); setBookingDate(""); setSelectedTime(""); setSelectedService(""); setErrors({}); }}
-                    className="border border-[#2a2520] text-[#7a7060] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                    className="border border-[#2a2520] text-[#908573] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
                   >
                     Novo Agendamento
                   </button>
@@ -427,7 +444,7 @@ export default function App() {
             ) : (
               <form onSubmit={handleBook} noValidate className="space-y-5">
                 <div>
-                  <label htmlFor="bk-name" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Nome completo</label>
+                  <label htmlFor="bk-name" className="text-xs tracking-widest uppercase text-[#908573] block mb-2">Nome completo</label>
                   <input
                     id="bk-name"
                     type="text"
@@ -436,13 +453,13 @@ export default function App() {
                     placeholder="Seu nome"
                     aria-invalid={!!errors.name}
                     aria-describedby="err-name"
-                    className={`${inputClass(!!errors.name)} placeholder:text-[#4a4438]`}
+                    className={`${inputClass(!!errors.name)} placeholder:text-[#6f675a]`}
                   />
                   <FieldError id="err-name" msg={errors.name} />
                 </div>
 
                 <div>
-                  <label htmlFor="bk-phone" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">WhatsApp</label>
+                  <label htmlFor="bk-phone" className="text-xs tracking-widest uppercase text-[#908573] block mb-2">WhatsApp</label>
                   <input
                     id="bk-phone"
                     type="tel"
@@ -452,13 +469,13 @@ export default function App() {
                     placeholder="(62) 99999-9999"
                     aria-invalid={!!errors.phone}
                     aria-describedby="err-phone"
-                    className={`${inputClass(!!errors.phone)} placeholder:text-[#4a4438]`}
+                    className={`${inputClass(!!errors.phone)} placeholder:text-[#6f675a]`}
                   />
                   <FieldError id="err-phone" msg={errors.phone} />
                 </div>
 
                 <div>
-                  <label htmlFor="bk-service" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Serviço</label>
+                  <label htmlFor="bk-service" className="text-xs tracking-widest uppercase text-[#908573] block mb-2">Serviço</label>
                   <select
                     id="bk-service"
                     value={selectedService}
@@ -476,7 +493,7 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label htmlFor="bk-date" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-2">Data</label>
+                  <label htmlFor="bk-date" className="text-xs tracking-widest uppercase text-[#908573] block mb-2">Data</label>
                   <input
                     id="bk-date"
                     type="date"
@@ -492,7 +509,7 @@ export default function App() {
                 </div>
 
                 <div>
-                  <p id="lbl-time" className="text-xs tracking-widest uppercase text-[#7a7060] block mb-3">Horário</p>
+                  <p id="lbl-time" className="text-xs tracking-widest uppercase text-[#908573] block mb-3">Horário</p>
                   <div role="group" aria-labelledby="lbl-time" aria-describedby="err-time" className="grid grid-cols-5 gap-2">
                     {TIMES.map((t) => {
                       const problem = timeProblem(bookingDate, t, selectedService);
@@ -508,7 +525,7 @@ export default function App() {
                             ? "bg-[#c9a84c] border-[#c9a84c] text-[#0a0a0a] font-semibold"
                             : problem
                               ? "border-[#1a1a1a] text-[#3a352c] line-through cursor-not-allowed"
-                              : `${errors.time ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#7a7060] hover:border-[#c9a84c] hover:text-[#c9a84c]`
+                              : `${errors.time ? "border-[#e06c6c]" : "border-[#2a2520]"} text-[#908573] hover:border-[#c9a84c] hover:text-[#c9a84c]`
                             }`}
                         >
                           {t}
@@ -531,17 +548,19 @@ export default function App() {
         </div>
       </section>
 
+      </main>
+
       {/* CONTACT / FOOTER */}
       <footer id="contato" className="bg-[#080808] border-t border-[#2a2520] py-20 px-8 md:px-20">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
           <div>
             <div className="font-display text-3xl tracking-widest font-black text-[#c9a84c] uppercase mb-4">{SHOP.name}</div>
-            <p className="text-[#7a7060] text-sm leading-relaxed">
+            <p className="text-[#908573] text-sm leading-relaxed">
               {SHOP.about}
             </p>
           </div>
           <div>
-            <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-4">Contato</p>
+            <p className="text-xs tracking-widest uppercase text-[#908573] mb-4">Contato</p>
             <div className="space-y-2">
               <p className="text-[#c4b99a] text-sm"><a href={`tel:${SHOP.phoneE164}`} className="hover:text-[#c9a84c]">{SHOP.phoneDisplay}</a></p>
               <p className="text-[#c4b99a] text-sm"><a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#c9a84c]">WhatsApp: {SHOP.phoneDisplay}</a></p>
@@ -549,7 +568,7 @@ export default function App() {
             </div>
           </div>
           <div>
-            <p className="text-xs tracking-widest uppercase text-[#7a7060] mb-4">Localização</p>
+            <p className="text-xs tracking-widest uppercase text-[#908573] mb-4">Localização</p>
             <p className="text-[#c4b99a] text-sm leading-relaxed">
               {SHOP.address.street}<br />{SHOP.address.district}
             </p>
@@ -557,7 +576,7 @@ export default function App() {
         </div>
 
         <div className="border-t border-[#2a2520] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[#2a2520] text-xs tracking-widest">© {new Date().getFullYear()} {SHOP.fullName}. Todos os direitos reservados.</p>
+          <p className="text-[#908573] text-xs tracking-widest">© {new Date().getFullYear()} {SHOP.fullName}. Todos os direitos reservados.</p>
           <div className="flex gap-6">
             {[
               ["Instagram", `https://instagram.com/${SHOP.instagram}`],
@@ -568,7 +587,7 @@ export default function App() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs tracking-widest uppercase text-[#7a7060] hover:text-[#c9a84c] transition-colors"
+                className="text-xs tracking-widest uppercase text-[#908573] hover:text-[#c9a84c] transition-colors"
               >
                 {label}
               </a>
