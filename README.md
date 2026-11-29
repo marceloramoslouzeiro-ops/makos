@@ -8,6 +8,8 @@ Projeto da disciplina Programação Básica Aplicada — Análise e Desenvolvime
 de Sistemas, UniEVANGÉLICA, 2026/2. Origem: arquivo do Figma Make
 "MVP - Markos Barbearia".
 
+**Site publicado:** https://marceloramoslouzeiro-ops.github.io/makos/
+
 ## O que o site faz
 
 | Requisito | Situação |
@@ -32,7 +34,9 @@ npm run dev        # servidor de desenvolvimento em http://localhost:5173
 ```
 
 A pasta `dist/` é um site estático: pode ser publicada em Vercel, Netlify,
-GitHub Pages ou qualquer hospedagem de arquivos.
+GitHub Pages ou qualquer hospedagem de arquivos. A versão no ar fica no
+branch `gh-pages` deste repositório (GitHub Pages); para atualizar, gere o
+build e substitua o conteúdo desse branch pela pasta `dist/`.
 
 ## Como alterar preços, serviços, equipe, contatos e horários
 
@@ -73,8 +77,10 @@ WCAG 2.1 AA.
 
 ## Histórico
 
-| Tag | Conteúdo |
+| Branch | Conteúdo |
 | --- | --- |
 | `sprint-01` | Código original do Figma Make |
 | `sprint-02` | Validações, mensagens de erro, envio pelo WhatsApp, links do rodapé |
-| `v1.0` | Sprint 04: dados centralizados, acessibilidade, fontes locais, fotos com reserva, documentação |
+| `release-v1.0` | Sprint 04: dados centralizados, acessibilidade, fontes locais, fotos com reserva, documentação |
+| `main` | Versão atual |
+| `gh-pages` | Site compilado publicado no GitHub Pages |

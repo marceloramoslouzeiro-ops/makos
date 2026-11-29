@@ -8,7 +8,7 @@ dito em "Observações"; cada item reprovado vira um card no Kanban.
 
 **Representante:** __________________________________  **Aparelho:** ______________
 
-**Endereço do site testado:** ______________________________________________
+**Endereço do site testado:** https://marceloramoslouzeiro-ops.github.io/makos/
 
 ## Parte 1 — Conferência dos dados (card BK-12)
 
