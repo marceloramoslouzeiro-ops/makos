@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import { SHOP, SERVICES, TEAM, GALLERY, HERO_IMAGE, OPENING, HOURS, TIMES } from "./config";
 
 const NAV_LINKS = ["Serviços", "Equipe", "Galeria", "Agendamento", "Contato"];
@@ -69,6 +70,27 @@ function buildMessage(name: string, phone: string, serviceName: string, dateISO:
     `WhatsApp: ${phone}`,
     "Pode confirmar?",
   ].join("\n");
+}
+
+
+// Foto com reserva: se a imagem não carregar (rede lenta, banco de imagens fora
+// do ar, bloqueio), mostra um painel com o nome em vez do ícone de imagem quebrada.
+function Photo({ src, alt, className, style }: { src: string; alt: string; className: string; style?: CSSProperties }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        data-fallback="true"
+        className="w-full h-full flex items-center justify-center bg-[#151310] text-[#c9a84c]"
+        style={{ backgroundImage: "repeating-linear-gradient(135deg, #1a1712 0 2px, transparent 2px 14px)", ...style }}
+      >
+        <span className="font-display italic text-2xl px-4 text-center">{alt}</span>
+      </div>
+    );
+  }
+  return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className={className} style={style} />;
 }
 
 type Errors = Partial<Record<"name" | "phone" | "service" | "date" | "time", string>>;
@@ -322,7 +344,7 @@ export default function App() {
             {TEAM.map((m) => (
               <div key={m.name} className="group">
                 <div className="relative overflow-hidden bg-[#1a1a1a] aspect-[4/5] mb-6">
-                  <img
+                  <Photo
                     src={m.img}
                     alt={m.name}
                     className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
@@ -358,7 +380,7 @@ export default function App() {
                 className={`relative overflow-hidden bg-[#1a1a1a] group cursor-pointer ${i === 0 || i === 3 ? "row-span-2" : ""}`}
                 style={{ minHeight: i === 0 || i === 3 ? "500px" : "240px" }}
               >
-                <img
+                <Photo
                   src={g.img}
                   alt={g.label}
                   className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105"
