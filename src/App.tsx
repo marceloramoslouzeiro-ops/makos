@@ -449,7 +449,7 @@ export default function App() {
 
           <div>
             {booked ? (
-              <div className="bg-[#111111] border border-[#c9a84c] p-10 text-center">
+              <div data-testid="request-card" className="bg-[#111111] border border-[#c9a84c] p-6 sm:p-10 text-center">
                 <h3 className="font-display text-2xl font-bold text-[#f0ead6] mb-3">Solicitação pronta</h3>
                 <p className="text-[#908573] text-sm mb-6">
                   Falta um passo: envie a mensagem abaixo pelo WhatsApp. O horário só fica reservado quando a barbearia confirmar.
@@ -468,16 +468,16 @@ export default function App() {
                 >
                   Enviar pelo WhatsApp
                 </a>
-                <div className="mt-4 flex justify-center gap-3">
+                <div className="mt-4 grid grid-cols-2 gap-3">
                   <button
                     onClick={() => setBooked(false)}
-                    className="border border-[#2a2520] text-[#908573] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                    className="min-w-0 border border-[#2a2520] text-[#908573] px-2 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
                   >
                     Corrigir dados
                   </button>
                   <button
                     onClick={() => { setBooked(false); setBookingName(""); setBookingPhone(""); setBookingDate(""); setSelectedTime(""); setSelectedService(""); setErrors({}); }}
-                    className="border border-[#2a2520] text-[#908573] px-6 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
+                    className="min-w-0 border border-[#2a2520] text-[#908573] px-2 py-2 text-xs tracking-widest uppercase hover:border-[#c9a84c] hover:text-[#c9a84c] transition-colors"
                   >
                     Novo Agendamento
                   </button>
